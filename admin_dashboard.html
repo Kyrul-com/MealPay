@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - School Meal Payment</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-background">
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>School Meal Payment System</h1>
+                <button id="logoutBtn" class="btn-logout">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <div class="dashboard-card">
+                <div class="role-badge admin-badge">ADMIN</div>
+                <h2>Administrator Dashboard</h2>
+                <p class="dashboard-description">
+                    Welcome to the administrator dashboard. Monitor all system activities, manage vendors and parents, 
+                    view detailed analytics, and oversee the entire school meal payment ecosystem.
+                </p>
+
+                <!-- Admin Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>1,248</h3>
+                        <p>Total Students</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>45</h3>
+                        <p>Active Vendors</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>$52,340</h3>
+                        <p>Monthly Revenue</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>98.5%</h3>
+                        <p>Payment Success Rate</p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="actions-section">
+                    <h3>Quick Actions</h3>
+                    <div class="action-buttons">
+                        <button class="btn-action" onclick="scrollToSection('businessSection')">Manage Vendors</button>
+                        <button class="btn-action" onclick="scrollToSection('parentsSection')">Manage Parents</button>
+                        <button class="btn-action" onclick="openReportsModal()">View Reports</button>
+                        <button class="btn-action">System Settings</button>
+                    </div>
+                </div>
+
+                <!-- Business Vendors Section -->
+                <div class="admin-section" id="businessSection">
+                    <div class="section-header">
+                        <h3>Business Vendors</h3>
+                        <button class="btn-add-menu" onclick="openAddVendorModal()">+ Add Vendor</button>
+                    </div>
+                    
+                    <div class="vendors-grid" id="vendorsGrid">
+                        <!-- Vendors will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Parents Section -->
+                <div class="admin-section" id="parentsSection">
+                    <div class="section-header">
+                        <h3>Registered Parents</h3>
+                        <div class="search-filter">
+                            <input type="text" id="searchParents" placeholder="Search parents..." class="search-input">
+                            <select id="filterParents" class="filter-select">
+                                <option value="all">All Parents</option>
+                                <option value="active">Active</option>
+                                <option value="low-balance">Low Balance</option>
+                                <option value="high-spending">High Spending</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="parents-list" id="parentsList">
+                        <!-- Parents will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- System Activity -->
+                <div class="admin-section">
+                    <h3>Recent System Activity</h3>
+                    <div class="activity-list" id="activityList">
+                        <!-- Activity will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Vendor Detail Modal -->
+    <div class="modal" id="vendorModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="vendorModalTitle">Vendor Details</h3>
+                <button class="modal-close" onclick="closeVendorModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="vendor-details" id="vendorDetails">
+                    <!-- Vendor details will be populated -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parent Detail Modal -->
+    <div class="modal" id="parentModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="parentModalTitle">Parent Details</h3>
+                <button class="modal-close" onclick="closeParentModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="parent-details" id="parentDetails">
+                    <!-- Parent details will be populated -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Vendor Modal -->
+    <div class="modal" id="addVendorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Vendor</h3>
+                <button class="modal-close" onclick="closeAddVendorModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="vendorName">Vendor Name</label>
+                    <input type="text" id="vendorName" placeholder="e.g., Golden Spoon Café">
+                </div>
+
+                <div class="form-group">
+                    <label for="vendorContact">Contact Person</label>
+                    <input type="text" id="vendorContact" placeholder="e.g., John Smith">
+                </div>
+
+                <div class="form-group">
+                    <label for="vendorEmail">Email</label>
+                    <input type="email" id="vendorEmail" placeholder="e.g., contact@vendor.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="vendorPhone">Phone</label>
+                    <input type="tel" id="vendorPhone" placeholder="e.g., (555) 123-4567">
+                </div>
+
+                <button class="btn-confirm-topup" onclick="addVendor()">Add Vendor</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Modal -->
+    <div class="modal" id="reportsModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>System Reports</h3>
+                <button class="modal-close" onclick="closeReportsModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h4>Daily Revenue Report</h4>
+                        <p>Total revenue breakdown by vendor and date</p>
+                        <button class="btn-download-report">Download PDF</button>
+                    </div>
+                    <div class="report-card">
+                        <h4>Parent Activity Report</h4>
+                        <p>Parent top-up and spending patterns</p>
+                        <button class="btn-download-report">Download PDF</button>
+                    </div>
+                    <div class="report-card">
+                        <h4>Vendor Performance Report</h4>
+                        <p>Sales metrics and popular items</p>
+                        <button class="btn-download-report">Download PDF</button>
+                    </div>
+                    <div class="report-card">
+                        <h4>Student Balance Report</h4>
+                        <p>All student account balances</p>
+                        <button class="btn-download-report">Download PDF</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-message" id="successMessage">
+        <div class="success-content">
+            <span class="success-icon">✓</span>
+            <span id="successText">Operation successful!</span>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        if (sessionStorage.getItem('isAuthenticated') !== 'true' || 
+            sessionStorage.getItem('userRole') !== 'admin') {
+            window.location.href = 'index.html';
+        }
+
+        // Logout handler
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        });
+
+        // Sample data
+        let vendors = [
+            { id: 1, name: 'Golden Spoon Café', contact: 'Sarah Johnson', email: 'sarah@goldenspoon.com', phone: '(555) 123-4567', status: 'active', todaySales: 2845.50, monthSales: 18920.00, orders: 324, rating: 4.8, menuItems: 12 },
+            { id: 2, name: 'Fresh Bites Deli', contact: 'Michael Chen', email: 'mike@freshbites.com', phone: '(555) 234-5678', status: 'active', todaySales: 1920.00, monthSales: 12450.00, orders: 256, rating: 4.6, menuItems: 15 },
+            { id: 3, name: 'Healthy Harvest', contact: 'Emma Williams', email: 'emma@healthyharvest.com', phone: '(555) 345-6789', status: 'active', todaySales: 1560.75, monthSales: 9870.50, orders: 198, rating: 4.9, menuItems: 10 },
+            { id: 4, name: 'Pizza Corner', contact: 'David Martinez', email: 'david@pizzacorner.com', phone: '(555) 456-7890', status: 'active', todaySales: 2340.25, monthSales: 15680.00, orders: 289, rating: 4.7, menuItems: 8 },
+            { id: 5, name: 'Sweet Treats Bakery', contact: 'Lisa Anderson', email: 'lisa@sweettreats.com', phone: '(555) 567-8901', status: 'inactive', todaySales: 0, monthSales: 5420.00, orders: 0, rating: 4.5, menuItems: 18 }
+        ];
+
+        let parents = [
+            { id: 1, name: 'Jennifer Thompson', email: 'jennifer.t@email.com', phone: '(555) 111-2222', children: 2, totalBalance: 125.50, monthlySpending: 245.00, lastTopUp: '2024-12-17', status: 'active' },
+            { id: 2, name: 'Robert Davis', email: 'robert.d@email.com', phone: '(555) 222-3333', children: 1, totalBalance: 45.25, monthlySpending: 180.50, lastTopUp: '2024-12-15', status: 'active' },
+            { id: 3, name: 'Maria Garcia', email: 'maria.g@email.com', phone: '(555) 333-4444', children: 3, totalBalance: 15.75, monthlySpending: 320.00, lastTopUp: '2024-12-10', status: 'low-balance' },
+            { id: 4, name: 'James Wilson', email: 'james.w@email.com', phone: '(555) 444-5555', children: 2, totalBalance: 210.00, monthlySpending: 290.75, lastTopUp: '2024-12-18', status: 'active' },
+            { id: 5, name: 'Patricia Brown', email: 'patricia.b@email.com', phone: '(555) 555-6666', children: 1, totalBalance: 88.50, monthlySpending: 195.25, lastTopUp: '2024-12-16', status: 'active' },
+            { id: 6, name: 'Michael Lee', email: 'michael.l@email.com', phone: '(555) 666-7777', children: 4, totalBalance: 8.25, monthlySpending: 425.00, lastTopUp: '2024-12-08', status: 'low-balance' }
+        ];
+
+        let activities = [
+            { id: 1, type: 'purchase', user: 'Emma Johnson (Student)', description: 'Purchased Chicken Burger Combo', amount: 8.50, vendor: 'Golden Spoon Café', time: '2 minutes ago' },
+            { id: 2, type: 'topup', user: 'Jennifer Thompson (Parent)', description: 'Added funds to account', amount: 50.00, time: '15 minutes ago' },
+            { id: 3, type: 'vendor', user: 'Golden Spoon Café', description: 'Updated menu item pricing', time: '1 hour ago' },
+            { id: 4, type: 'purchase', user: 'Lucas Johnson (Student)', description: 'Purchased Pizza Slice', amount: 4.50, vendor: 'Pizza Corner', time: '1 hour ago' },
+            { id: 5, type: 'system', user: 'System', description: 'Daily settlement completed', amount: 52340.00, time: '2 hours ago' }
+        ];
+
+        // Display vendors
+        function displayVendors() {
+            const vendorsGrid = document.getElementById('vendorsGrid');
+            vendorsGrid.innerHTML = vendors.map(vendor => `
+                <div class="vendor-card ${vendor.status}" onclick="viewVendorDetails(${vendor.id})">
+                    <div class="vendor-header">
+                        <div>
+                            <h4>${vendor.name}</h4>
+                            <p class="vendor-contact">${vendor.contact}</p>
+                        </div>
+                        <span class="status-badge ${vendor.status}">${vendor.status}</span>
+                    </div>
+                    <div class="vendor-stats">
+                        <div class="vendor-stat">
+                            <span class="stat-label">Today's Sales</span>
+                            <span class="stat-value">$${vendor.todaySales.toFixed(2)}</span>
+                        </div>
+                        <div class="vendor-stat">
+                            <span class="stat-label">Monthly</span>
+                            <span class="stat-value">$${vendor.monthSales.toFixed(2)}</span>
+                        </div>
+                        <div class="vendor-stat">
+                            <span class="stat-label">Orders Today</span>
+                            <span class="stat-value">${vendor.orders}</span>
+                        </div>
+                        <div class="vendor-stat">
+                            <span class="stat-label">Rating</span>
+                            <span class="stat-value">${vendor.rating}★</span>
+                        </div>
+                    </div>
+                    <div class="vendor-footer">
+                        <span>${vendor.menuItems} menu items</span>
+                        <span class="view-details">View Details →</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display parents
+        function displayParents(filter = 'all') {
+            const parentsList = document.getElementById('parentsList');
+            let filteredParents = parents;
+
+            if (filter === 'active') {
+                filteredParents = parents.filter(p => p.status === 'active');
+            } else if (filter === 'low-balance') {
+                filteredParents = parents.filter(p => p.totalBalance < 50);
+            } else if (filter === 'high-spending') {
+                filteredParents = parents.filter(p => p.monthlySpending > 250);
+            }
+
+            parentsList.innerHTML = filteredParents.map(parent => `
+                <div class="parent-card ${parent.status}" onclick="viewParentDetails(${parent.id})">
+                    <div class="parent-main">
+                        <div class="parent-info">
+                            <h4>${parent.name}</h4>
+                            <p>${parent.email}</p>
+                            <p>${parent.phone}</p>
+                        </div>
+                        <div class="parent-stats-inline">
+                            <div class="stat-inline">
+                                <span class="stat-label">Children</span>
+                                <span class="stat-value">${parent.children}</span>
+                            </div>
+                            <div class="stat-inline">
+                                <span class="stat-label">Balance</span>
+                                <span class="stat-value ${parent.totalBalance < 50 ? 'low-balance-text' : ''}">$${parent.totalBalance.toFixed(2)}</span>
+                            </div>
+                            <div class="stat-inline">
+                                <span class="stat-label">Monthly Spending</span>
+                                <span class="stat-value">$${parent.monthlySpending.toFixed(2)}</span>
+                            </div>
+                            <div class="stat-inline">
+                                <span class="stat-label">Last Top-up</span>
+                                <span class="stat-value">${parent.lastTopUp}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="parent-footer">
+                        <span class="view-details">View Details →</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display activities
+        function displayActivities() {
+            const activityList = document.getElementById('activityList');
+            activityList.innerHTML = activities.map(activity => `
+                <div class="activity-item ${activity.type}">
+                    <div class="activity-icon ${activity.type}">
+                        ${activity.type === 'purchase' ? '🛒' : activity.type === 'topup' ? '💰' : activity.type === 'vendor' ? '🏪' : '⚙️'}
+                    </div>
+                    <div class="activity-details">
+                        <h4>${activity.description}</h4>
+                        <p>${activity.user}${activity.vendor ? ' • ' + activity.vendor : ''}</p>
+                    </div>
+                    <div class="activity-meta">
+                        ${activity.amount ? `<span class="activity-amount ${activity.type === 'topup' ? 'positive' : 'negative'}">
+                            ${activity.type === 'topup' ? '+' : activity.type === 'purchase' ? '-' : ''}$${activity.amount.toFixed(2)}
+                        </span>` : ''}
+                        <span class="activity-time">${activity.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // View vendor details
+        function viewVendorDetails(vendorId) {
+            const vendor = vendors.find(v => v.id === vendorId);
+            if (!vendor) return;
+
+            document.getElementById('vendorModalTitle').textContent = vendor.name;
+            document.getElementById('vendorDetails').innerHTML = `
+                <div class="detail-grid">
+                    <div class="detail-section">
+                        <h4>Contact Information</h4>
+                        <div class="detail-row">
+                            <span class="detail-label">Contact Person:</span>
+                            <span class="detail-value">${vendor.contact}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value">${vendor.email}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Phone:</span>
+                            <span class="detail-value">${vendor.phone}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Status:</span>
+                            <span class="status-badge ${vendor.status}">${vendor.status}</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Performance Metrics</h4>
+                        <div class="detail-row">
+                            <span class="detail-label">Today's Sales:</span>
+                            <span class="detail-value-large">$${vendor.todaySales.toFixed(2)}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Monthly Sales:</span>
+                            <span class="detail-value-large">$${vendor.monthSales.toFixed(2)}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Orders Today:</span>
+                            <span class="detail-value">${vendor.orders}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Average Rating:</span>
+                            <span class="detail-value">${vendor.rating}★</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Menu Items:</span>
+                            <span class="detail-value">${vendor.menuItems}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-actions">
+                    <button class="btn-action-detail" onclick="toggleVendorStatus(${vendor.id})">
+                        ${vendor.status === 'active' ? 'Deactivate' : 'Activate'} Vendor
+                    </button>
+                    <button class="btn-action-detail">View Sales Report</button>
+                    <button class="btn-action-detail">Contact Vendor</button>
+                </div>
+            `;
+
+            document.getElementById('vendorModal').classList.add('show');
+        }
+
+        // View parent details
+        function viewParentDetails(parentId) {
+            const parent = parents.find(p => p.id === parentId);
+            if (!parent) return;
+
+            document.getElementById('parentModalTitle').textContent = parent.name;
+            document.getElementById('parentDetails').innerHTML = `
+                <div class="detail-grid">
+                    <div class="detail-section">
+                        <h4>Contact Information</h4>
+                        <div class="detail-row">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value">${parent.email}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Phone:</span>
+                            <span class="detail-value">${parent.phone}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Registered Children:</span>
+                            <span class="detail-value">${parent.children}</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Account Information</h4>
+                        <div class="detail-row">
+                            <span class="detail-label">Total Balance:</span>
+                            <span class="detail-value-large ${parent.totalBalance < 50 ? 'low-balance-text' : ''}">$${parent.totalBalance.toFixed(2)}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Monthly Spending:</span>
+                            <span class="detail-value">$${parent.monthlySpending.toFixed(2)}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Last Top-up:</span>
+                            <span class="detail-value">${parent.lastTopUp}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Account Status:</span>
+                            <span class="status-badge ${parent.status === 'low-balance' ? 'warning' : 'active'}">${parent.status}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-actions">
+                    <button class="btn-action-detail">View Transaction History</button>
+                    <button class="btn-action-detail">Send Balance Reminder</button>
+                    <button class="btn-action-detail">Contact Parent</button>
+                </div>
+            `;
+
+            document.getElementById('parentModal').classList.add('show');
+        }
+
+        // Toggle vendor status
+        function toggleVendorStatus(vendorId) {
+            const vendor = vendors.find(v => v.id === vendorId);
+            if (vendor) {
+                vendor.status = vendor.status === 'active' ? 'inactive' : 'active';
+                displayVendors();
+                closeVendorModal();
+                showSuccessMessage(`Vendor ${vendor.status === 'active' ? 'activated' : 'deactivated'} successfully`);
+            }
+        }
+
+        // Modal controls
+        function closeVendorModal() {
+            document.getElementById('vendorModal').classList.remove('show');
+        }
+
+        function closeParentModal() {
+            document.getElementById('parentModal').classList.remove('show');
+        }
+
+        function openAddVendorModal() {
+            document.getElementById('addVendorModal').classList.add('show');
+        }
+
+        function closeAddVendorModal() {
+            document.getElementById('addVendorModal').classList.remove('show');
+            document.getElementById('vendorName').value = '';
+            document.getElementById('vendorContact').value = '';
+            document.getElementById('vendorEmail').value = '';
+            document.getElementById('vendorPhone').value = '';
+        }
+
+        function openReportsModal() {
+            document.getElementById('reportsModal').classList.add('show');
+        }
+
+        function closeReportsModal() {
+            document.getElementById('reportsModal').classList.remove('show');
+        }
+
+        // Add vendor
+        function addVendor() {
+            const name = document.getElementById('vendorName').value.trim();
+            const contact = document.getElementById('vendorContact').value.trim();
+            const email = document.getElementById('vendorEmail').value.trim();
+            const phone = document.getElementById('vendorPhone').value.trim();
+
+            if (!name || !contact || !email || !phone) {
+                showSuccessMessage('Please fill all fields', 'error');
+                return;
+            }
+
+            const newVendor = {
+                id: vendors.length + 1,
+                name, contact, email, phone,
+                status: 'active',
+                todaySales: 0,
+                monthSales: 0,
+                orders: 0,
+                rating: 0,
+                menuItems: 0
+            };
+
+            vendors.push(newVendor);
+            displayVendors();
+            closeAddVendorModal();
+            showSuccessMessage(`${name} added successfully!`);
+        }
+
+        // Search parents
+        document.getElementById('searchParents').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = parents.filter(p => 
+                p.name.toLowerCase().includes(searchTerm) ||
+                p.email.toLowerCase().includes(searchTerm)
+            );
+            
+            const parentsList = document.getElementById('parentsList');
+            parentsList.innerHTML = filtered.map(parent => `
+                <div class="parent-card ${parent.status}" onclick="viewParentDetails(${parent.id})">
+                    <div class="parent-main">
+                        <div class="parent-info">
+                            <h4>${parent.name}</h4>
+                            <p>${parent.email}</p>
+                            <p>${parent.phone}</p>
+                        </div>
+                        <div class="parent-stats-inline">
+                            <div class="stat-inline">
+                                <span class="stat-label">Children</span>
+                                <span class="stat-value">${parent.children}</span>
+                            </div>
+                            <div class="stat-inline">
+                                <span class="stat-label">Balance</span>
+                                <span class="stat-value ${parent.totalBalance < 50 ? 'low-balance-text' : ''}">$${parent.totalBalance.toFixed(2)}</span>
+                            </div>
+                            <div class="stat-inline">
+                                <span class="stat-label">Monthly Spending</span>
+                                <span class="stat-value">$${parent.monthlySpending.toFixed(2)}</span>
+                            </div>
+                            <div class="stat-inline">
+                                <span class="stat-label">Last Top-up</span>
+                                <span class="stat-value">${parent.lastTopUp}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="parent-footer">
+                        <span class="view-details">View Details →</span>
+                    </div>
+                </div>
+            `).join('');
+        });
+
+        // Filter parents
+        document.getElementById('filterParents').addEventListener('change', function(e) {
+            displayParents(e.target.value);
+        });
+
+        // Scroll to section
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        // Show success message
+        function showSuccessMessage(text, type = 'success') {
+            const successMsg = document.getElementById('successMessage');
+            const successText = document.getElementById('successText');
+            
+            successText.textContent = text;
+            
+            if (type === 'error') {
+                successMsg.style.background = 'rgba(239, 68, 68, 0.95)';
+            } else {
+                successMsg.style.background = 'rgba(34, 197, 94, 0.95)';
+            }
+            
+            successMsg.classList.add('show');
+            
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        });
+
+        // Initialize
+        displayVendors();
+        displayParents();
+        displayActivities();
+    </script>
+</body>
+</html>

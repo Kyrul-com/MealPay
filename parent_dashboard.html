@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Dashboard - School Meal Payment</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-background">
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>School Meal Payment System</h1>
+                <button id="logoutBtn" class="btn-logout">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <div class="dashboard-card">
+                <div class="role-badge parent-badge">PARENT</div>
+                <h2>Parent Dashboard</h2>
+                <p class="dashboard-description">
+                    Welcome to the parent portal. Monitor your children's meal accounts, add funds, 
+                    view transaction history, and manage meal preferences all in one place.
+                </p>
+
+                <!-- Parent Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>2</h3>
+                        <p>Registered Children</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalBalance">$125.50</h3>
+                        <p>Total Balance</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>$45.00</h3>
+                        <p>This Week's Spending</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>18</h3>
+                        <p>Meals This Month</p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="actions-section">
+                    <h3>Quick Actions</h3>
+                    <div class="action-buttons">
+                        <button class="btn-action" onclick="openTopUpModal()">Add Funds</button>
+                        <button class="btn-action" onclick="scrollToTransactions()">View History</button>
+                        <button class="btn-action">Meal Preferences</button>
+                        <button class="btn-action">Set Spending Limits</button>
+                    </div>
+                </div>
+
+                <!-- Children List -->
+                <div class="children-section">
+                    <h3>My Children</h3>
+                    <div class="children-list">
+                        <div class="child-item">
+                            <div class="child-info">
+                                <h4>Emma Johnson</h4>
+                                <p>Grade 5 • Balance: <span class="child-balance" id="emma-balance">$62.75</span></p>
+                            </div>
+                            <button class="btn-topup-child" onclick="openTopUpModal('Emma Johnson', 'emma')">Top Up</button>
+                        </div>
+                        <div class="child-item">
+                            <div class="child-info">
+                                <h4>Lucas Johnson</h4>
+                                <p>Grade 8 • Balance: <span class="child-balance" id="lucas-balance">$62.75</span></p>
+                            </div>
+                            <button class="btn-topup-child" onclick="openTopUpModal('Lucas Johnson', 'lucas')">Top Up</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction History Section -->
+                <div class="transactions-section" id="transactionsSection">
+                    <div class="section-header">
+                        <h3>Recent Transactions</h3>
+                        <div class="filter-buttons">
+                            <button class="filter-btn active" onclick="filterTransactions('all')">All</button>
+                            <button class="filter-btn" onclick="filterTransactions('emma')">Emma</button>
+                            <button class="filter-btn" onclick="filterTransactions('lucas')">Lucas</button>
+                        </div>
+                    </div>
+                    
+                    <div class="transactions-list" id="transactionsList">
+                        <!-- Transactions will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Top-up Modal -->
+    <div class="modal" id="topupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Funds</h3>
+                <button class="modal-close" onclick="closeTopUpModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <p class="topup-info" id="topupInfo">Select amount to add</p>
+                
+                <div class="amount-selector">
+                    <button class="amount-btn" onclick="selectAmount(10)">$10</button>
+                    <button class="amount-btn" onclick="selectAmount(25)">$25</button>
+                    <button class="amount-btn" onclick="selectAmount(50)">$50</button>
+                    <button class="amount-btn" onclick="selectAmount(100)">$100</button>
+                </div>
+
+                <div class="custom-amount">
+                    <label for="customAmount">Custom Amount</label>
+                    <input type="number" id="customAmount" placeholder="Enter amount" min="1" max="500">
+                </div>
+
+                <div class="selected-amount" id="selectedAmount">
+                    <p>Amount to add: <strong>$0</strong></p>
+                </div>
+
+                <button class="btn-confirm-topup" id="confirmTopupBtn" onclick="processTopUp()" disabled>
+                    Confirm Top-up
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-message" id="successMessage">
+        <div class="success-content">
+            <span class="success-icon">✓</span>
+            <span id="successText">Top-up successful!</span>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        if (sessionStorage.getItem('isAuthenticated') !== 'true' || 
+            sessionStorage.getItem('userRole') !== 'parent') {
+            window.location.href = 'index.html';
+        }
+
+        // Logout handler
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        });
+
+        // Sample transaction data
+        let transactions = [
+            { id: 1, child: 'emma', childName: 'Emma Johnson', date: '2024-12-19', time: '12:30 PM', type: 'purchase', description: 'Chicken Burger Combo', amount: -8.50 },
+            { id: 2, child: 'lucas', childName: 'Lucas Johnson', date: '2024-12-19', time: '12:25 PM', type: 'purchase', description: 'Pizza Slice & Drink', amount: -7.00 },
+            { id: 3, child: 'emma', childName: 'Emma Johnson', date: '2024-12-18', time: '01:15 PM', type: 'purchase', description: 'Salad Bowl', amount: -6.50 },
+            { id: 4, child: 'emma', childName: 'Emma Johnson', date: '2024-12-17', time: '09:00 AM', type: 'topup', description: 'Top-up via Card', amount: 50.00 },
+            { id: 5, child: 'lucas', childName: 'Lucas Johnson', date: '2024-12-17', time: '12:45 PM', type: 'purchase', description: 'Pasta & Juice', amount: -9.25 },
+            { id: 6, child: 'lucas', childName: 'Lucas Johnson', date: '2024-12-16', time: '08:30 AM', type: 'topup', description: 'Top-up via Card', amount: 50.00 },
+            { id: 7, child: 'emma', childName: 'Emma Johnson', date: '2024-12-16', time: '12:20 PM', type: 'purchase', description: 'Sandwich & Milk', amount: -5.75 },
+            { id: 8, child: 'lucas', childName: 'Lucas Johnson', date: '2024-12-15', time: '01:00 PM', type: 'purchase', description: 'Hot Dog & Fries', amount: -8.00 }
+        ];
+
+        // Child balances
+        let childBalances = {
+            emma: 62.75,
+            lucas: 62.75
+        };
+
+        // Modal state
+        let selectedChild = null;
+        let selectedAmount = 0;
+
+        // Display transactions
+        function displayTransactions(filter = 'all') {
+            const transactionsList = document.getElementById('transactionsList');
+            let filteredTransactions = filter === 'all' 
+                ? transactions 
+                : transactions.filter(t => t.child === filter);
+
+            if (filteredTransactions.length === 0) {
+                transactionsList.innerHTML = '<p class="no-transactions">No transactions found</p>';
+                return;
+            }
+
+            transactionsList.innerHTML = filteredTransactions.map(transaction => `
+                <div class="transaction-item ${transaction.type}">
+                    <div class="transaction-icon">
+                        ${transaction.type === 'topup' ? '↑' : '↓'}
+                    </div>
+                    <div class="transaction-details">
+                        <h4>${transaction.description}</h4>
+                        <p>${transaction.childName} • ${transaction.date} at ${transaction.time}</p>
+                    </div>
+                    <div class="transaction-amount ${transaction.type}">
+                        ${transaction.amount > 0 ? '+' : ''}$${Math.abs(transaction.amount).toFixed(2)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter transactions
+        function filterTransactions(filter) {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            displayTransactions(filter);
+        }
+
+        // Scroll to transactions
+        function scrollToTransactions() {
+            document.getElementById('transactionsSection').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        // Open top-up modal
+        function openTopUpModal(childName = null, childId = null) {
+            selectedChild = childId;
+            const modal = document.getElementById('topupModal');
+            const info = document.getElementById('topupInfo');
+            
+            if (childName) {
+                info.textContent = `Add funds to ${childName}'s account`;
+            } else {
+                info.textContent = 'Select amount to add to all children';
+            }
+            
+            modal.classList.add('show');
+            resetTopUpForm();
+        }
+
+        // Close top-up modal
+        function closeTopUpModal() {
+            const modal = document.getElementById('topupModal');
+            modal.classList.remove('show');
+            resetTopUpForm();
+        }
+
+        // Select amount
+        function selectAmount(amount) {
+            selectedAmount = amount;
+            document.getElementById('customAmount').value = '';
+            
+            // Update button states
+            document.querySelectorAll('.amount-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            updateSelectedAmount();
+        }
+
+        // Handle custom amount input
+        document.getElementById('customAmount').addEventListener('input', function() {
+            const value = parseFloat(this.value) || 0;
+            if (value > 0) {
+                selectedAmount = value;
+                document.querySelectorAll('.amount-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                updateSelectedAmount();
+            } else {
+                selectedAmount = 0;
+                updateSelectedAmount();
+            }
+        });
+
+        // Update selected amount display
+        function updateSelectedAmount() {
+            const display = document.getElementById('selectedAmount');
+            const confirmBtn = document.getElementById('confirmTopupBtn');
+            
+            if (selectedAmount > 0) {
+                display.innerHTML = `<p>Amount to add: <strong>$${selectedAmount.toFixed(2)}</strong></p>`;
+                confirmBtn.disabled = false;
+            } else {
+                display.innerHTML = `<p>Amount to add: <strong>$0</strong></p>`;
+                confirmBtn.disabled = true;
+            }
+        }
+
+        // Reset top-up form
+        function resetTopUpForm() {
+            selectedAmount = 0;
+            document.getElementById('customAmount').value = '';
+            document.querySelectorAll('.amount-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            updateSelectedAmount();
+        }
+
+        // Process top-up
+        function processTopUp() {
+            if (selectedAmount <= 0) return;
+
+            // Add transaction
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            if (selectedChild) {
+                // Top up specific child
+                const childName = selectedChild === 'emma' ? 'Emma Johnson' : 'Lucas Johnson';
+                childBalances[selectedChild] += selectedAmount;
+                
+                transactions.unshift({
+                    id: transactions.length + 1,
+                    child: selectedChild,
+                    childName: childName,
+                    date: dateStr,
+                    time: timeStr,
+                    type: 'topup',
+                    description: 'Top-up via Card',
+                    amount: selectedAmount
+                });
+
+                // Update balance display
+                document.getElementById(`${selectedChild}-balance`).textContent = `$${childBalances[selectedChild].toFixed(2)}`;
+            } else {
+                // Top up all children
+                childBalances.emma += selectedAmount / 2;
+                childBalances.lucas += selectedAmount / 2;
+                
+                transactions.unshift({
+                    id: transactions.length + 1,
+                    child: 'emma',
+                    childName: 'Emma Johnson',
+                    date: dateStr,
+                    time: timeStr,
+                    type: 'topup',
+                    description: 'Top-up via Card',
+                    amount: selectedAmount / 2
+                });
+
+                transactions.unshift({
+                    id: transactions.length + 2,
+                    child: 'lucas',
+                    childName: 'Lucas Johnson',
+                    date: dateStr,
+                    time: timeStr,
+                    type: 'topup',
+                    description: 'Top-up via Card',
+                    amount: selectedAmount / 2
+                });
+
+                // Update balance displays
+                document.getElementById('emma-balance').textContent = `$${childBalances.emma.toFixed(2)}`;
+                document.getElementById('lucas-balance').textContent = `$${childBalances.lucas.toFixed(2)}`;
+            }
+
+            // Update total balance
+            const totalBalance = childBalances.emma + childBalances.lucas;
+            document.getElementById('totalBalance').textContent = `$${totalBalance.toFixed(2)}`;
+
+            // Refresh transaction list
+            displayTransactions('all');
+            
+            // Reset filter to all
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.filter-btn').classList.add('active');
+
+            // Close modal
+            closeTopUpModal();
+
+            // Show success message
+            showSuccessMessage(`Successfully added $${selectedAmount.toFixed(2)}!`);
+        }
+
+        // Show success message
+        function showSuccessMessage(text) {
+            const successMsg = document.getElementById('successMessage');
+            const successText = document.getElementById('successText');
+            
+            successText.textContent = text;
+            successMsg.classList.add('show');
+            
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('topupModal');
+            if (event.target === modal) {
+                closeTopUpModal();
+            }
+        });
+
+        // Initialize transactions on page load
+        displayTransactions('all');
+    </script>
+</body>
+</html>

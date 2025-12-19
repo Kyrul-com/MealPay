@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Dashboard - School Meal Payment</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-background">
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+        <div class="triangle"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>School Meal Payment System</h1>
+                <button id="logoutBtn" class="btn-logout">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <div class="dashboard-card">
+                <div class="role-badge business-badge">BUSINESS</div>
+                <h2>Business Partner Dashboard</h2>
+                <p class="dashboard-description">
+                    Welcome to the business partner portal. Track your sales, manage menu items, 
+                    view payment settlements, and analyze customer preferences to optimize your offerings.
+                </p>
+
+                <!-- Business Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3 id="ordersToday">324</h3>
+                        <p>Orders Today</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="todayRevenue">$2,845</h3>
+                        <p>Today's Revenue</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="monthRevenue">$18,920</h3>
+                        <p>This Month</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>4.8★</h3>
+                        <p>Average Rating</p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="actions-section">
+                    <h3>Quick Actions</h3>
+                    <div class="action-buttons">
+                        <button class="btn-action" onclick="openMenuManager()">Manage Menu</button>
+                        <button class="btn-action" onclick="openCashier()">Open Cashier</button>
+                        <button class="btn-action">Sales Reports</button>
+                        <button class="btn-action">Settlement History</button>
+                    </div>
+                </div>
+
+                <!-- Menu Items Section -->
+                <div class="menu-section">
+                    <div class="section-header">
+                        <h3>Current Menu</h3>
+                        <button class="btn-add-menu" onclick="openAddMenuModal()">+ Add Item</button>
+                    </div>
+                    <div class="menu-grid" id="menuGrid">
+                        <!-- Menu items will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Popular Items -->
+                <div class="popular-items-section">
+                    <h3>Top Selling Items Today</h3>
+                    <div class="items-list" id="popularItems">
+                        <!-- Popular items will be updated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Menu Item Modal -->
+    <div class="modal" id="addMenuModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Menu Item</h3>
+                <button class="modal-close" onclick="closeAddMenuModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="itemName">Item Name</label>
+                    <input type="text" id="itemName" placeholder="e.g., Chicken Burger">
+                </div>
+
+                <div class="form-group">
+                    <label for="itemPrice">Price ($)</label>
+                    <input type="number" id="itemPrice" placeholder="0.00" min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label for="itemCategory">Category</label>
+                    <select id="itemCategory">
+                        <option value="Main">Main Course</option>
+                        <option value="Side">Side Dish</option>
+                        <option value="Drink">Drink</option>
+                        <option value="Dessert">Dessert</option>
+                        <option value="Combo">Combo</option>
+                    </select>
+                </div>
+
+                <button class="btn-confirm-topup" onclick="addMenuItem()">Add to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cashier Modal -->
+    <div class="modal" id="cashierModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Cashier - New Order</h3>
+                <button class="modal-close" onclick="closeCashier()">&times;</button>
+            </div>
+            
+            <div class="modal-body cashier-body">
+                <div class="cashier-layout">
+                    <!-- Menu Selection -->
+                    <div class="cashier-menu">
+                        <h4>Select Items</h4>
+                        <div class="cashier-menu-grid" id="cashierMenuGrid">
+                            <!-- Menu items for selection -->
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="cashier-order">
+                        <h4>Current Order</h4>
+                        <div class="order-items" id="orderItems">
+                            <p class="empty-order">No items added yet</p>
+                        </div>
+                        
+                        <div class="order-total">
+                            <div class="total-row">
+                                <span>Subtotal:</span>
+                                <span id="orderSubtotal">$0.00</span>
+                            </div>
+                            <div class="total-row total-final">
+                                <span>Total:</span>
+                                <span id="orderTotal">$0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="order-actions">
+                            <button class="btn-clear-order" onclick="clearOrder()">Clear Order</button>
+                            <button class="btn-process-payment" onclick="processPayment()" disabled id="processPaymentBtn">
+                                Process Payment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tap Card Modal -->
+    <div class="modal" id="tapCardModal">
+        <div class="modal-content tap-card-content">
+            <div class="tap-card-animation">
+                <div class="card-icon">💳</div>
+                <h3>Tap Card Here</h3>
+                <p>Waiting for student card...</p>
+                <div class="loading-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+            <button class="btn-cancel-tap" onclick="cancelTapCard()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-message" id="successMessage">
+        <div class="success-content">
+            <span class="success-icon">✓</span>
+            <span id="successText">Operation successful!</span>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        if (sessionStorage.getItem('isAuthenticated') !== 'true' || 
+            sessionStorage.getItem('userRole') !== 'business') {
+            window.location.href = 'index.html';
+        }
+
+        // Logout handler
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        });
+
+        // Business data
+        let menuItems = [
+            { id: 1, name: 'Chicken Burger Combo', price: 8.50, category: 'Combo', sales: 78 },
+            { id: 2, name: 'Margherita Pizza Slice', price: 4.50, category: 'Main', sales: 65 },
+            { id: 3, name: 'Caesar Salad', price: 6.50, category: 'Main', sales: 52 },
+            { id: 4, name: 'Fruit Smoothie', price: 3.50, category: 'Drink', sales: 48 },
+            { id: 5, name: 'Pasta Carbonara', price: 7.00, category: 'Main', sales: 42 },
+            { id: 6, name: 'French Fries', price: 2.50, category: 'Side', sales: 38 },
+            { id: 7, name: 'Chocolate Brownie', price: 3.00, category: 'Dessert', sales: 35 },
+            { id: 8, name: 'Orange Juice', price: 2.00, category: 'Drink', sales: 31 }
+        ];
+
+        let currentOrder = [];
+        let todayOrders = 324;
+        let todayRevenue = 2845.00;
+        let monthRevenue = 18920.00;
+
+        // Display menu items
+        function displayMenu() {
+            const menuGrid = document.getElementById('menuGrid');
+            menuGrid.innerHTML = menuItems.map(item => `
+                <div class="menu-card">
+                    <div class="menu-card-header">
+                        <h4>${item.name}</h4>
+                        <span class="menu-category">${item.category}</span>
+                    </div>
+                    <div class="menu-card-body">
+                        <div class="menu-price">$${item.price.toFixed(2)}</div>
+                        <div class="menu-sales">${item.sales} sold today</div>
+                    </div>
+                    <button class="btn-remove-menu" onclick="removeMenuItem(${item.id})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        // Display popular items
+        function displayPopularItems() {
+            const popularItems = document.getElementById('popularItems');
+            const sortedItems = [...menuItems].sort((a, b) => b.sales - a.sales).slice(0, 4);
+            
+            popularItems.innerHTML = sortedItems.map(item => `
+                <div class="item-row">
+                    <span class="item-name">${item.name}</span>
+                    <span class="item-count">${item.sales} orders</span>
+                </div>
+            `).join('');
+        }
+
+        // Open menu manager
+        function openMenuManager() {
+            document.getElementById('menuGrid').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        // Open add menu modal
+        function openAddMenuModal() {
+            document.getElementById('addMenuModal').classList.add('show');
+        }
+
+        // Close add menu modal
+        function closeAddMenuModal() {
+            document.getElementById('addMenuModal').classList.remove('show');
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('itemCategory').value = 'Main';
+        }
+
+        // Add menu item
+        function addMenuItem() {
+            const name = document.getElementById('itemName').value.trim();
+            const price = parseFloat(document.getElementById('itemPrice').value);
+            const category = document.getElementById('itemCategory').value;
+
+            if (!name || !price || price <= 0) {
+                showSuccessMessage('Please fill all fields correctly', 'error');
+                return;
+            }
+
+            const newItem = {
+                id: menuItems.length + 1,
+                name: name,
+                price: price,
+                category: category,
+                sales: 0
+            };
+
+            menuItems.push(newItem);
+            displayMenu();
+            displayPopularItems();
+            closeAddMenuModal();
+            showSuccessMessage(`${name} added to menu!`);
+        }
+
+        // Remove menu item
+        function removeMenuItem(id) {
+            if (confirm('Are you sure you want to remove this item?')) {
+                menuItems = menuItems.filter(item => item.id !== id);
+                displayMenu();
+                displayPopularItems();
+                showSuccessMessage('Item removed from menu');
+            }
+        }
+
+        // Open cashier
+        function openCashier() {
+            const modal = document.getElementById('cashierModal');
+            const cashierMenuGrid = document.getElementById('cashierMenuGrid');
+            
+            // Populate cashier menu
+            cashierMenuGrid.innerHTML = menuItems.map(item => `
+                <button class="cashier-menu-item" onclick="addToOrder(${item.id})">
+                    <div class="cashier-item-name">${item.name}</div>
+                    <div class="cashier-item-price">$${item.price.toFixed(2)}</div>
+                </button>
+            `).join('');
+            
+            modal.classList.add('show');
+            currentOrder = [];
+            updateOrderDisplay();
+        }
+
+        // Close cashier
+        function closeCashier() {
+            document.getElementById('cashierModal').classList.remove('show');
+            currentOrder = [];
+        }
+
+        // Add item to order
+        function addToOrder(itemId) {
+            const item = menuItems.find(m => m.id === itemId);
+            if (!item) return;
+
+            // Check if item already in order
+            const existingItem = currentOrder.find(o => o.id === itemId);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                currentOrder.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1
+                });
+            }
+
+            updateOrderDisplay();
+        }
+
+        // Remove item from order
+        function removeFromOrder(itemId) {
+            const existingItem = currentOrder.find(o => o.id === itemId);
+            if (existingItem) {
+                existingItem.quantity--;
+                if (existingItem.quantity <= 0) {
+                    currentOrder = currentOrder.filter(o => o.id !== itemId);
+                }
+            }
+            updateOrderDisplay();
+        }
+
+        // Update order display
+        function updateOrderDisplay() {
+            const orderItems = document.getElementById('orderItems');
+            const processBtn = document.getElementById('processPaymentBtn');
+
+            if (currentOrder.length === 0) {
+                orderItems.innerHTML = '<p class="empty-order">No items added yet</p>';
+                processBtn.disabled = true;
+            } else {
+                orderItems.innerHTML = currentOrder.map(item => `
+                    <div class="order-item">
+                        <div class="order-item-info">
+                            <div class="order-item-name">${item.name}</div>
+                            <div class="order-item-details">
+                                $${item.price.toFixed(2)} × ${item.quantity}
+                            </div>
+                        </div>
+                        <div class="order-item-actions">
+                            <button class="btn-qty" onclick="removeFromOrder(${item.id})">−</button>
+                            <span class="order-qty">${item.quantity}</span>
+                            <button class="btn-qty" onclick="addToOrder(${item.id})">+</button>
+                            <div class="order-item-total">$${(item.price * item.quantity).toFixed(2)}</div>
+                        </div>
+                    </div>
+                `).join('');
+                processBtn.disabled = false;
+            }
+
+            // Update totals
+            const total = currentOrder.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('orderSubtotal').textContent = `$${total.toFixed(2)}`;
+            document.getElementById('orderTotal').textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Clear order
+        function clearOrder() {
+            if (currentOrder.length > 0 && confirm('Clear all items from order?')) {
+                currentOrder = [];
+                updateOrderDisplay();
+            }
+        }
+
+        // Process payment
+        function processPayment() {
+            if (currentOrder.length === 0) return;
+
+            // Close cashier modal
+            document.getElementById('cashierModal').classList.remove('show');
+
+            // Show tap card modal
+            document.getElementById('tapCardModal').classList.add('show');
+
+            // Simulate card tap after 2 seconds
+            setTimeout(() => {
+                completePayment();
+            }, 2000);
+        }
+
+        // Cancel tap card
+        function cancelTapCard() {
+            document.getElementById('tapCardModal').classList.remove('show');
+            document.getElementById('cashierModal').classList.add('show');
+        }
+
+        // Complete payment
+        function completePayment() {
+            const total = currentOrder.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // Update sales count for items
+            currentOrder.forEach(orderItem => {
+                const menuItem = menuItems.find(m => m.id === orderItem.id);
+                if (menuItem) {
+                    menuItem.sales += orderItem.quantity;
+                }
+            });
+
+            // Update revenue and orders
+            todayOrders++;
+            todayRevenue += total;
+            monthRevenue += total;
+
+            // Update displays
+            document.getElementById('ordersToday').textContent = todayOrders;
+            document.getElementById('todayRevenue').textContent = `$${todayRevenue.toFixed(2)}`;
+            document.getElementById('monthRevenue').textContent = `$${monthRevenue.toFixed(2)}`;
+
+            // Close tap card modal
+            document.getElementById('tapCardModal').classList.remove('show');
+
+            // Show success message
+            showSuccessMessage(`Payment successful! Total: $${total.toFixed(2)}`);
+
+            // Clear order
+            currentOrder = [];
+
+            // Update displays
+            displayPopularItems();
+        }
+
+        // Show success message
+        function showSuccessMessage(text, type = 'success') {
+            const successMsg = document.getElementById('successMessage');
+            const successText = document.getElementById('successText');
+            
+            successText.textContent = text;
+            
+            if (type === 'error') {
+                successMsg.style.background = 'rgba(239, 68, 68, 0.95)';
+            } else {
+                successMsg.style.background = 'rgba(34, 197, 94, 0.95)';
+            }
+            
+            successMsg.classList.add('show');
+            
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                if (event.target.id === 'addMenuModal') {
+                    closeAddMenuModal();
+                } else if (event.target.id === 'cashierModal') {
+                    closeCashier();
+                }
+            }
+        });
+
+        // Initialize on page load
+        displayMenu();
+        displayPopularItems();
+    </script>
+</body>
+</html>
